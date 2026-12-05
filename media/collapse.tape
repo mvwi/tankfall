@@ -7,7 +7,7 @@ Output media/collapse.mp4
 Set Shell "bash"
 Set FontSize 12
 Set Width 692
-Set Height 1156
+Set Height 692
 Set Padding 10
 Set Theme "Catppuccin Mocha"
 Set Framerate 30
