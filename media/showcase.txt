@@ -1,0 +1,77 @@
+> the checkout page double-charges people who hit enter twice. fix it?
+
+⏺ I'll look at how the checkout form submits.
+
+⏺ Read(src/checkout/CheckoutForm.tsx)
+  ⎿  Read 142 lines
+
+⏺ Found it. onSubmit fires on every Enter, and nothing stops a second
+  request while the first one is still in flight. Both reach the
+  payments API, and both succeed.
+
+⏺ Update(src/checkout/CheckoutForm.tsx)
+  ⎿  Updated with 9 additions and 3 removals
+       const [pending, setPending] = useState(false)
+
+       async function onSubmit(event: FormEvent) {
+         event.preventDefault()
+         if (pending) return
+         setPending(true)
+         try {
+           await charge(cart, { idempotencyKey: cart.id })
+         } finally {
+           setPending(false)
+         }
+       }
+
+⏺ I also passed the cart id as an idempotency key, so even a retry from
+  a flaky network can't charge twice.
+
+⏺ Bash(pnpm test checkout)
+  ⎿  PASS  src/checkout/CheckoutForm.test.tsx
+       ✓ submits once on double enter (41 ms)
+       ✓ disables the button while pending (12 ms)
+       ✓ sends an idempotency key (9 ms)
+     Tests: 3 passed, 3 total
+
+⏺ Fixed. The button disables itself while the charge runs, and the
+  payments API now rejects duplicates on its own.
+
+> nice. did you check the refund flow too?
+
+⏺ Good call. Let me check.
+
+⏺ Grep("charge\(", path: "src/")
+  ⎿  Found 4 files
+
+⏺ Read(src/refunds/RefundButton.tsx)
+  ⎿  Read 58 lines
+
+⏺ Same bug. RefundButton has no pending state either. Fixing it the
+  same way.
+
+⏺ Update(src/refunds/RefundButton.tsx)
+  ⎿  Updated with 5 additions and 1 removal
+
+⏺ Bash(pnpm test)
+  ⎿  Tests: 128 passed, 128 total
+     Time:  6.84 s
+
+⏺ Both flows are covered now. Want me to open a PR?
+
+> ship it
+
+⏺ Bash(git checkout -b fix/double-charge && git commit -am "fix: block duplicate charges")
+  ⎿  [fix/double-charge 3f9c2a1] fix: block duplicate charges
+      2 files changed, 14 insertions(+), 4 deletions(-)
+
+⏺ Bash(gh pr create --fill)
+  ⎿  https://github.com/acme/shop/pull/1287
+
+⏺ PR is up: #1287. CI is running.
+
+> you're the best
+
+⏺ Thanks! Let me know if anything else comes up.
+
+✻ Wandering… (3s · thinking)

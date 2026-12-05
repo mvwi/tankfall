@@ -1,5 +1,7 @@
 # tankfall
 
+![A Claude Code session collapsing into mountains, two tanks landing on them](media/collapse.gif)
+
 Your last Claude Code session collapses into mountains of its own words. Then you fight it.
 
 ```sh

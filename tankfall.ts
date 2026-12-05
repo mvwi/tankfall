@@ -707,12 +707,15 @@ function draw(frame: Frame) {
 
   // the score row, rolling up like a cabinet's
   for (const who of ["you", "foe"] as const) shown[who] += Math.ceil((score[who] - shown[who]) * 0.25);
-  text(frame, 2, 0, "1UP", red);
-  text(frame, 6, 0, pad(shown.you), white);
-  const hiText = `HI ${pad(Math.max(hi, shown.you, shown.foe))}`;
-  text(frame, Math.floor((g.w - hiText.length) / 2), 0, hiText, yellow);
-  text(frame, g.w - 13, 0, "2UP", red);
-  text(frame, g.w - 9, 0, pad(shown.foe), white);
+  // hidden during the intro, where it would cover the session's first line
+  if (colorAt >= 0) {
+    text(frame, 2, 0, "1UP", red);
+    text(frame, 6, 0, pad(shown.you), white);
+    const hiText = `HI ${pad(Math.max(hi, shown.you, shown.foe))}`;
+    text(frame, Math.floor((g.w - hiText.length) / 2), 0, hiText, yellow);
+    text(frame, g.w - 13, 0, "2UP", red);
+    text(frame, g.w - 9, 0, pad(shown.foe), white);
+  }
 
   // the HUD
   const y0 = g.h;
